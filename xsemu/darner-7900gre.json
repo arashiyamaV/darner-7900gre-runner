@@ -25,9 +25,9 @@
   "recommendMinRamGiB": 32,
   "recommendNeedsMeshShaders": true,
   "install": "release",
-  "releaseTag": "v2026.12.03.02",
+  "releaseTag": "v2026.12.04.01",
   "assetName": "darner.exe",
-  "assetSha256": "907ce3eacef1598ffe90f0634e7bae85832a5193a38dc83abc8b79356eaed973",
+  "assetSha256": "21882f3e20f6462fb3d7ebfad295f9defde65593789289eb0adaaf88ff026669",
   "executable": "darner.exe",
   "launchArgs": [
     "play",
