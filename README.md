@@ -6,6 +6,10 @@ It doesn't change darner.exe or your game files. It works out the right switches
 
 > **Your own game only.** This repository contains no game files, no game code and no dumping tools. You need your own dump of the Xbox Series build (v1.0.2.1), as Darner's [asset policy](https://github.com/tyr0nsur/Darner/blob/main/docs/asset-policy.md) says. Not affiliated with Darner, VIctory, AMD, Microsoft, Rockstar or Take-Two.
 
+## XSEmu Launcher
+
+To play through [XSEmu Launcher](https://github.com/zortos293/XSEmu) instead, use the runner in [`xsemu/`](xsemu/): **Darner (RX 7900 GRE)**. It brings the same tuning to the launcher's Runners page, next to its other runners. Close the launcher, run `xsemu\Use-XSEmu-Catalog.cmd`, then install the runner from **Runners → Refresh list**.
+
 ## What's in it
 
 | File | What it does |
@@ -13,6 +17,7 @@ It doesn't change darner.exe or your game files. It works out the right switches
 | `Play-7900GRE.cmd` | Double-click: checks the PC, then plays |
 | `gre-runner.ps1` | The runner (Windows PowerShell 5.1 or 7) |
 | `Build-Darner.cmd` | Builds `darner.exe` from source on your PC (optional) |
+| `xsemu/` | The XSEmu Launcher runner and its catalog |
 
 ## Setup
 
