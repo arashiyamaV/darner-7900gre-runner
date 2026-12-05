@@ -1,0 +1,264 @@
+{
+  "id": "darner-7900gre",
+  "name": "Darner (RX 7900 GRE)",
+  "comments": [
+    "Darner, with launch arguments tuned for an AMD Radeon RX 7900 GRE (Navi 31, 16 GB) on Windows 11 with an Intel i5-13400F and 32 GB of RAM. Same darner.exe as the darner entry; only the arguments, switches and defaults differ. Maintained in arashiyamaV/darner-7900gre-runner (xsemu/), not in XSEmu's catalog.",
+    "Pinned to v2026.12.03.02 or newer: before it, FSR frame generation on AMD made no frames at relay stage 0, and AUTO did not pick FSR 4 on Radeon (Darner release notes).",
+    "--fg-type fsr4: AMD's PC FidelityFX upscaler in place of DLSS (FSR 4.1 INT8 where the SDK offers it on RDNA 3, else FSR 3.1) and AMD frame generation. --res and --dlss are Darner's own defaults (1440, quality) unless a setting below passes another; --dlss is the FSR scale with fsr4.",
+    "No --series-s and no DARNER_HOST_WAVE=32 (the darner entry's): Series X is the default here, and HOST_WAVE only matters to darner translate; the game picks the card's own wave size (64 on RDNA).",
+    "DARNER_AMD_LOSS_GUARD: split keeps the relay at full speed with placed constants off where the card has GPU upload heaps (Resizable BAR + Windows 24H2), else Darner falls back to relay 0 itself; relay0 is Darner's own AMD default, about half the frame rate.",
+    "DARNER_PORT_CONSTANTS=0: VIctory-NVIDIA left the constants-heap port off on AMD only (its PR #3859: a 7900 XTX 45 to 37 ms a frame); Darner's notes measured it far slower where it took effect.",
+    "DARNER_AUTO_SWITCHES=1: Darner's per-start rules (texture room for frame generation on a 16 GB card, shader workers by commit room).",
+    "Every --set here comes after what the F1 menu saved and wins over it; the picture rows (console, output, FSR scale, frame generation) are flags, which a row saved in F1 overrides, as Darner reads them."
+  ],
+  "author": "TrustNo1-Coder",
+  "repo": "tyr0nsur/Darner",
+  "mirrors": [{"forge": "https://git.gtahub.st", "repo": "TrustNo1/Darner"}],
+  "summary": "Darner tuned for the Radeon RX 7900 GRE: FSR 4.1/3.1 upscaling, FSR frame generation 2x, Series X 1440p, the fast AMD device-loss guard.",
+  "badge": "RX 7900 GRE",
+  "licence": "GPL-3.0",
+  "note": "Needs Resizable BAR (Smart Access Memory) and Windows 11 24H2 for its fast guard; without them Darner falls back to relay 0 at about half the frame rate. If the card is lost (device removed), turn Fast device-loss guard off. darner.exe fetches AMD's FidelityFX files from AMD's GitHub on first use. MFG Unlocker stays off.",
+  "windowsOnly": true,
+  "recommendFor": "amd",
+  "recommendWhy": "Darner with its AMD paths on: FSR upscaling and frame generation, RDNA shader paths and the AMD loss guard, tuned for a 16 GB RDNA 3 card",
+  "recommendMinRamGiB": 32,
+  "recommendNeedsMeshShaders": true,
+  "install": "release",
+  "releaseTag": "v2026.12.03.02",
+  "assetName": "darner.exe",
+  "assetSha256": "907ce3eacef1598ffe90f0634e7bae85832a5193a38dc83abc8b79356eaed973",
+  "executable": "darner.exe",
+  "launchArgs": [
+    "play",
+    "{gameExe}",
+    "--fg-type",
+    "fsr4",
+    "--set",
+    "DARNER_MFG_UNLOCKER=0",
+    "--set",
+    "DARNER_FORCE_MFG_RTX40=0",
+    "--set",
+    "DARNER_AUTO_SWITCHES=1",
+    "--set",
+    "DARNER_PORT_CONSTANTS=0"
+  ],
+  "environment": [
+    "DARNER_HOME={runnerDir}",
+    "DARNER_GAME_DIR={gameExeDir}",
+    "DARNER_CACHE_DIR={runnerDir}/cache",
+    "DARNER_DATA_DIR={runnerDir}/data",
+    "DARNER_PIPELINE_BOOK=1"
+  ],
+  "clearEnvironment": [
+    "DARNER_CONFIG",
+    "DARNER_KEYS",
+    "DARNER_MFG_UNLOCKER_DLL",
+    "VICTORY_HOME",
+    "VICTORY_CONFIG",
+    "VICTORY_KEYS",
+    "VICTORY_MFG_UNLOCKER",
+    "VICTORY_MFG_UNLOCKER_DLL",
+    "VICTORY_FORCE_MFG_RTX40",
+    "DARNER_HOST_WAVE",
+    "DARNER_RELAY",
+    "DARNER_PLACED_CONSTANTS",
+    "DARNER_AMD_LOSS_GUARD"
+  ],
+  "options": [
+    {
+      "key": "frameGen",
+      "label": "FSR frame generation 2x",
+      "description": "AMD FSR frame generation, two frames shown for each one rendered (--framegen 2). Adds about one frame of latency.",
+      "on": true,
+      "arguments": ["--framegen", "2"]
+    },
+    {
+      "key": "fastGuard",
+      "label": "Fast device-loss guard",
+      "description": "On: DARNER_AMD_LOSS_GUARD=split, the relay at full speed with placed constants off (needs GPU upload heaps). Off: relay 0, Darner's own AMD default, about half the frame rate. Turn it off if the card is lost (device removed).",
+      "on": true,
+      "arguments": ["--set", "DARNER_AMD_LOSS_GUARD=split"],
+      "offArguments": ["--set", "DARNER_AMD_LOSS_GUARD=relay0"]
+    },
+    {
+      "key": "pCores",
+      "label": "Game threads on P-cores first",
+      "description": "For CPUs with P- and E-cores such as the i5-13400F (DARNER_TITLE_AFFINITY=fast). Off: Windows places them, Darner's default. Darner keeps its own frame threads on the P-cores either way; compare both.",
+      "on": false,
+      "arguments": ["--set", "DARNER_TITLE_AFFINITY=fast"]
+    },
+    {
+      "key": "fullscreen",
+      "label": "Borderless fullscreen",
+      "description": "A borderless window that covers the screen (DARNER_FULLSCREEN). Off: what its F1 menu chose. Alt+Enter switches it in the game.",
+      "on": false,
+      "arguments": ["--set", "DARNER_FULLSCREEN=1"]
+    },
+    {
+      "key": "fpsLine",
+      "label": "FPS at the top",
+      "description": "The frame rate and frame time line at the top of the picture (DARNER_FPS_LINE). On: what its F1 menu chose.",
+      "on": true,
+      "offArguments": ["--set", "DARNER_FPS_LINE=0"]
+    },
+    {
+      "key": "reflections",
+      "label": "Reflection estimate",
+      "description": "A stand-in for what reflections would show, instead of only the sky (DARNER_AMBIENT_SPECULAR). It can take odd colours. Off: what its F1 menu chose.",
+      "on": false,
+      "arguments": ["--set", "DARNER_AMBIENT_SPECULAR=1"]
+    },
+    {
+      "key": "mouseKeyboard",
+      "label": "Mouse and keyboard",
+      "description": "Plays with the mouse and keyboard in place of a pad (DARNER_MNK); keys are in bindings.ini in the runner's folder. Off: what its F1 menu chose.",
+      "on": false,
+      "arguments": ["--set", "DARNER_MNK=1"]
+    },
+    {
+      "key": "mouseCapture",
+      "label": "Lock cursor to window",
+      "description": "Keeps the mouse cursor inside the game window (DARNER_MOUSE_CAPTURE). Off: what its F1 menu chose.",
+      "on": false,
+      "arguments": ["--set", "DARNER_MOUSE_CAPTURE=1"]
+    },
+    {
+      "key": "englishKeys",
+      "label": "Force English keyboard layout",
+      "description": "Types with the English layout whatever the Windows input language is (DARNER_IME_ENGLISH). Off: what its F1 menu chose.",
+      "on": false,
+      "arguments": ["--set", "DARNER_IME_ENGLISH=1"]
+    },
+    {
+      "key": "vehicleCenter",
+      "label": "Vehicle camera auto-centre",
+      "description": "Turns the camera back behind a vehicle after mouse look (DARNER_VEHICLE_AUTO_CENTER). Off: what its F1 menu chose.",
+      "on": false,
+      "arguments": ["--set", "DARNER_VEHICLE_AUTO_CENTER=1"]
+    }
+  ],
+  "settings": [
+    {
+      "key": "console",
+      "label": "Console profile",
+      "description": "Series X (the default here) draws more; Series S is the lighter fallback at a 1280x720 scene and a 1920x1080 picture.",
+      "choices": [{"label": "Default (Series X)", "value": ""}, {"label": "Series S", "value": "--series-s"}],
+      "arguments": ["{value}"]
+    },
+    {
+      "key": "output",
+      "label": "Output",
+      "description": "--res: the Series X picture. 1440p is Darner's default; 1080to1440 draws a 1080p scene shown at 1440p.",
+      "choices": [
+        {"label": "Default (2560x1440)", "value": ""},
+        {"label": "1080p scene at 1440p", "value": "1080to1440"},
+        {"label": "4K", "value": "4k"}
+      ],
+      "arguments": ["--res", "{value}"]
+    },
+    {
+      "key": "fsr",
+      "label": "FSR upscaling",
+      "description": "--dlss with FSR: the scale AMD's upscaler works from. The layer is CPU-bound, so Quality usually costs little.",
+      "choices": [
+        {"label": "Default (Quality)", "value": ""},
+        {"label": "Balanced", "value": "balanced"},
+        {"label": "Performance", "value": "performance"},
+        {"label": "Ultra performance", "value": "ultraperformance"}
+      ],
+      "arguments": ["--dlss", "{value}"]
+    },
+    {
+      "key": "fps",
+      "label": "Frame rate cap",
+      "description": "DARNER_FRAME_INTERVAL_US: the rate frames begin at, over whatever the F1 menu saved. 30 is the title's own rate.",
+      "choices": [
+        {"label": "Default (the F1 menu's)", "value": ""},
+        {"label": "30", "value": "33333"},
+        {"label": "60", "value": "16667"},
+        {"label": "120", "value": "8333"}
+      ],
+      "arguments": ["--set", "DARNER_FRAME_INTERVAL_US={value}"]
+    },
+    {
+      "key": "textureQuality",
+      "label": "Texture quality",
+      "description": "DARNER_TEXTURE_QUALITY: smaller copies of large textures to save video memory, blurrier up close.",
+      "choices": [
+        {"label": "Default (full)", "value": ""},
+        {"label": "High", "value": "high"},
+        {"label": "Medium", "value": "medium"},
+        {"label": "Half", "value": "half"},
+        {"label": "Low", "value": "low"}
+      ],
+      "arguments": ["--set", "DARNER_TEXTURE_QUALITY={value}"]
+    },
+    {
+      "key": "vram",
+      "label": "Video memory limit",
+      "description": "DARNER_VRAM_BUDGET_MB: the most video memory the game aims to use. Auto is what Windows says the card can give; set it below the card's size if other programs need room.",
+      "choices": [
+        {"label": "Default (Auto)", "value": ""},
+        {"label": "4 GB", "value": "4096"},
+        {"label": "6 GB", "value": "6144"},
+        {"label": "8 GB", "value": "8192"},
+        {"label": "10 GB", "value": "10240"},
+        {"label": "12 GB", "value": "12288"}
+      ],
+      "arguments": ["--set", "DARNER_VRAM_BUDGET_MB={value}"]
+    },
+    {
+      "key": "ambient",
+      "label": "Light estimate",
+      "description": "DARNER_AMBIENT: light for places the game lights with ray tracing, made without it. Higher is brighter indoors and in shade; off leaves them much darker.",
+      "choices": [
+        {"label": "Default (0.8)", "value": ""},
+        {"label": "1", "value": "1"},
+        {"label": "0.5", "value": "0.5"},
+        {"label": "Off", "value": "0"}
+      ],
+      "arguments": ["--set", "DARNER_AMBIENT={value}"]
+    },
+    {
+      "key": "fog",
+      "label": "Fog cap",
+      "description": "DARNER_AMBIENT_AIR: how bright fog and haze may get with the light estimate. None leaves fog as the game makes it.",
+      "choices": [
+        {"label": "Default (1)", "value": ""},
+        {"label": "1.5", "value": "1.5"},
+        {"label": "2", "value": "2"},
+        {"label": "None", "value": "0"}
+      ],
+      "arguments": ["--set", "DARNER_AMBIENT_AIR={value}"]
+    },
+    {
+      "key": "shadowLift",
+      "label": "Gray shadow lift",
+      "description": "DARNER_SHADOW_LIFT: brightens the darkest pixels before the HUD is drawn, for scenes that look too dark on your screen.",
+      "choices": [
+        {"label": "Default (off)", "value": ""},
+        {"label": "20%", "value": "0.06"},
+        {"label": "50%", "value": "0.15"},
+        {"label": "100%", "value": "0.3"}
+      ],
+      "arguments": ["--set", "DARNER_SHADOW_LIFT={value}"]
+    },
+    {
+      "key": "controls",
+      "label": "Controls",
+      "description": "DARNER_CONTROLS: Auto mixes pad and keyboard; Keyboard emulates a pad with keys; Gamepad reads Xbox pads; DualSense reads a DualSense directly.",
+      "choices": [
+        {"label": "Default (Auto)", "value": ""},
+        {"label": "Keyboard", "value": "keyboard"},
+        {"label": "Gamepad", "value": "gamepad"},
+        {"label": "DualSense", "value": "dualsense"}
+      ],
+      "arguments": ["--set", "DARNER_CONTROLS={value}"]
+    }
+  ],
+  "precache": [{"args": ["preload"], "parser": "darner-preload"}],
+  "precacheMethod": "darner.exe preload",
+  "precacheNote": "Translates every shader of the game, then builds the pipelines earlier runs recorded. A first preload takes a long time; stopped, the next one goes on from there.",
+  "cacheDir": "{runnerDir}/cache",
+  "stop": "closeWindow"
+}

@@ -1,0 +1,46 @@
+name: XSEmu catalog
+
+# Rebuilds xsemu/catalog.json every day: XSEmu's own runner catalog plus darner-7900gre, with this
+# entry's pin moved to Darner's newest release that publishes a SHA-256. The result is checked against
+# XSEmu's schema and checker before it is committed, so the launcher never reads a broken list.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "xsemu/darner-7900gre.json"
+      - "xsemu/build_catalog.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get XSEmu's catalog, schema and checker
+        run: |
+          git clone --depth 1 https://github.com/zortos293/XSEmu /tmp/xsemu
+
+      - name: Merge and repin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 xsemu/build_catalog.py --repin --upstream /tmp/xsemu/runners/catalog.json
+
+      - name: Check with XSEmu's own checker
+        run: |
+          python3 -m pip install --quiet jsonschema==4.23.0
+          cp xsemu/catalog.json /tmp/xsemu/runners/catalog.json
+          cd /tmp/xsemu && python3 scripts/check_runner_catalog.py
+
+      - name: Commit
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain xsemu/catalog.json)" ]; then echo "nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xsemu/catalog.json xsemu/darner-7900gre.json
+          git commit -m "xsemu: rebuild catalog"
+          git push
