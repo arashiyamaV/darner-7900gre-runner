@@ -2211,7 +2211,8 @@
         "DARNER_AMD_LOSS_GUARD: split keeps the relay at full speed with placed constants off where the card has GPU upload heaps (Resizable BAR + Windows 24H2), else Darner falls back to relay 0 itself; relay0 is Darner's own AMD default, about half the frame rate.",
         "DARNER_PORT_CONSTANTS=0: VIctory-NVIDIA left the constants-heap port off on AMD only (its PR #3859: a 7900 XTX 45 to 37 ms a frame); Darner's notes measured it far slower where it took effect.",
         "DARNER_AUTO_SWITCHES=1: Darner's per-start rules (texture room for frame generation on a 16 GB card, shader workers by commit room).",
-        "Every --set here comes after what the F1 menu saved and wins over it; the picture rows (console, output, FSR scale, frame generation) are flags, which a row saved in F1 overrides, as Darner reads them."
+        "Every --set here comes after what the F1 menu saved and wins over it; the picture rows (console, output, FSR scale, frame generation) are flags, which a row saved in F1 overrides, as Darner reads them.",
+        "precache get-fsr: under the launcher darner.exe cannot ask at play time whether to fetch AMD's FidelityFX files (no console), so a play without them falls back to the title's renderer with no FSR or frame generation (seen on a 7900 GRE, 2026-12-05). get-fsr writes to DARNER_HOME/amd-fidelityfx, where play looks; its script skips files already there. Last step, so a failed download never stops the preload."
       ],
       "author": "TrustNo1-Coder",
       "repo": "tyr0nsur/Darner",
@@ -2458,9 +2459,12 @@
           "arguments": ["--set", "DARNER_CONTROLS={value}"]
         }
       ],
-      "precache": [{"args": ["preload"], "parser": "darner-preload"}],
-      "precacheMethod": "darner.exe preload",
-      "precacheNote": "Translates every shader of the game, then builds the pipelines earlier runs recorded. A first preload takes a long time; stopped, the next one goes on from there.",
+      "precache": [
+        {"label": "Preloading shaders and pipelines", "args": ["preload"], "parser": "darner-preload"},
+        {"label": "AMD FidelityFX files (FSR)", "args": ["get-fsr"], "parser": "darner-get-fsr"}
+      ],
+      "precacheMethod": "darner.exe preload, then get-fsr",
+      "precacheNote": "Translates every shader of the game, then builds the pipelines earlier runs recorded (play once first: the first warm-up has none to build), then makes sure AMD's FidelityFX files for FSR upscaling and frame generation are in the runner's folder (about 85 MB from AMD's GitHub, checked by SHA-256 and AMD's signature; skipped when present). A first preload takes a long time; stopped, the next one goes on from there.",
       "cacheDir": "{runnerDir}/cache",
       "stop": "closeWindow"
     }
